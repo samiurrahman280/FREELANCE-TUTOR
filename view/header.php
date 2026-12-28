@@ -18,7 +18,7 @@
             
             <?php if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true): ?>
                 <?php if (isset($_SESSION['role_id']) && $_SESSION['role_id'] === 'teacher'): ?>
-                    <a href="teachersDahboardInitial.php">Teacher Dashboard</a>
+                    <a href="teachersDashboardInitial.php">Teacher Dashboard</a>
                 <?php elseif (isset($_SESSION['role_id']) && $_SESSION['role_id'] === 'student'): ?>
                     <a href="studentDashvoardInitial.php">Student Dashboard</a>
                 <?php endif; ?>

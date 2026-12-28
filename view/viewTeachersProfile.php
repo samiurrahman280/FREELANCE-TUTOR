@@ -1,5 +1,5 @@
-
 <?php
+// ZOBAER AHMED
 session_start();
 if (isset($_SESSION['email'])) {
 ?>
@@ -19,8 +19,9 @@ if (isset($_SESSION['email'])) {
         //print_r($_SESSION); // You can enable this for debugging
         ?>
         <!--------------------- Profile Start ----------------------------->
+    
                 <h3>My Profile</h3>
-                <form method="POST" action="../controller/student_controller.php?action=update" enctype="multipart/form-data">
+                <form method="POST" action="../controller/teacher_controller.php?action=update" enctype="multipart/form-data">
                     <label>Name:</label>
                     <input type="text" name="name" value="<?= htmlspecialchars($_SESSION['name'] ?? '') ?>" />
                     <br />
@@ -33,29 +34,35 @@ if (isset($_SESSION['email'])) {
                         <option value="Female" <?php if (($_SESSION['gender'] ?? '') == 'Female') echo 'selected'; ?>>Female</option>
                         <option value="Other" <?php if (($_SESSION['gender'] ?? '') == 'Other') echo 'selected'; ?>>Other</option>
                     </select><br />
-                    <label>Country:</label>
-                    <input type="text" name="country" value="<?= htmlspecialchars($_SESSION['country'] ?? '') ?>" />
-                    <br />
                     <label>DOB:</label>
                     <input type="date" name="dob" value="<?= htmlspecialchars($_SESSION['dob'] ?? '') ?>" />
                     <br />
-                    
-                    <label>Class:</label>
-                    <input type="text" name="class" value="<?= htmlspecialchars($_SESSION['class'] ?? '') ?>" />
+                    <label>Educational Qualification:</label>
+                    <input type="text" name="educational_qualification" value="<?= htmlspecialchars($_SESSION['educational_qualification'] ?? '') ?>" />
+                    <br />
+                    <label>Subject Expert:</label>
+                    <input type="text" name="subject_expert" value="<?= htmlspecialchars($_SESSION['subject_expert'] ?? '') ?>" />
+                    <br />
+                    <label>Bio:</label>
+                    <textarea name="bio"><?= htmlspecialchars($_SESSION['bio'] ?? '') ?></textarea>
                     <br />
                     <label>Profile Picture:</label>
                     <img src="<?= htmlspecialchars($_SESSION['profile_picture'] ?? '') ?>" alt="No pic">
                     <input type="file" name="profile_picture" accept="image/*" /></br>
-                     <br/>
+                    <label>Document:</label>
+                    <img src="<?= htmlspecialchars($_SESSION['document'] ?? '') ?>" alt="No pic">
+                    <input type="file" name="document" accept="image/png,image/jpeg" /> 
+                    <br />
+                    <br/>
                     <button type="submit" class="button green">Update Profile</button>
                 </form>
                 <br />
-                <form method="POST" action="../controller/student_controller.php?action=delete" onsubmit="return confirm('Are you sure to delete your account?');">
+                <form method="POST" action="../controller/teacher_controller.php?action=delete" onsubmit="return confirm('Are you sure to delete your account?');">
                     <button type="submit" class="button red">Delete Account</button>
                 </form>
                 <br />
-                <a href="studentDashvoardInitial.php" class="button green">Back to Dashboard</a>
-            
+                <a href="teachersDashboardInitial.php" class="button green">Back to Dashboard</a>
+    
         <!--------------------- Profile End ----------------------------->
         <?php include 'footer.php'; ?>
     </body>

@@ -75,7 +75,6 @@ function loginUserController(){
         $_SESSION['email'] = $teacher['email'];
         $_SESSION['phone'] = $teacher['phone'];
         $_SESSION['gender'] = $teacher['gender'];
-        $_SESSION['country'] = $teacher['country'];
         $_SESSION['dob'] = $teacher['dob'];
         $_SESSION['educational_qualification'] = $teacher['educational_qualification'];
         $_SESSION['subject_expert'] = $teacher['subject_expert'];
@@ -85,7 +84,7 @@ function loginUserController(){
         $_SESSION['role_id'] = 'teacher';
         $_SESSION['logged_in'] = true;
 
-        header("Location: ../view/teachersDahboardInitial.php");
+        header("Location: ../view/teachersDashboardInitial.php");
         exit();
 
         } else {

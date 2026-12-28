@@ -12,7 +12,7 @@
     <label>Country</label>
     <select name="country" id="scountry">
         <option value="">Select</option>
-        <option>Bangladesh</option><option>USA</option><optioon>Canada</option><option>Japan</option><option>Other</option>
+        <option>Bangladesh</option><option>USA</option><option>Canada</option><option>Japan</option><option>Other</option>
     </select><span id="scountryErr"></span><br/>
     <label>Date of Birth:</label><input type="date" name="dob" id="sdob" /><span id="sdobErr"></span><br/>
     <label>Class:</label><input type="text" name="class" id="sclass" /><span id="sclassErr"></span><br/>
