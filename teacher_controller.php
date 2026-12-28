@@ -119,92 +119,63 @@ function validateConfirmPassword() {
     return true;
 }
 
+// Checks an uploaded image and saves it. Returns the saved path, or false.
+function saveImage($file, $uploadDir) {
+    $maxSize = 5 * 1024 * 1024; // 5MB
+
+    if ($file["error"] !== UPLOAD_ERR_OK) {
+        echo "Error uploading file.<br>";
+        return false;
+    }
+
+    if ($file["size"] > $maxSize) {
+        echo "File size must be less than 5MB.<br>";
+        return false;
+    }
+
+    // Read the real type from the file itself, not from what the browser says
+    $info = getimagesize($file["tmp_name"]);
+    if ($info && $info[2] === IMAGETYPE_JPEG) {
+        $extension = "jpg";
+    } else if ($info && $info[2] === IMAGETYPE_PNG) {
+        $extension = "png";
+    } else {
+        echo "Only JPG, JPEG, or PNG formats are allowed.<br>";
+        return false;
+    }
+
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    // Random name, so the user cannot choose the file name or extension
+    $uploadPath = $uploadDir . bin2hex(random_bytes(16)) . "." . $extension;
+
+    if (move_uploaded_file($file["tmp_name"], $uploadPath)) {
+        return $uploadPath;
+    }
+    echo "Error saving uploaded photo.<br>";
+    return false;
+}
+
 function validateProfilePicture() {
-    global $profileFileName;
+    global $photoPath;
     if (!isset($_FILES['profile_picture']) || $_FILES['profile_picture']['error'] === UPLOAD_ERR_NO_FILE) {
         echo "Profile picture is required<br>";
         return false;
     }
-
-    $profileFile = $_FILES["profile_picture"];
-    $allowedTypes = ["image/jpg", "image/jpeg", "image/png"];
-    $maxSize = 5 * 1024 * 1024;
-
-    if ($profileFile["error"] !== UPLOAD_ERR_OK) {
-        echo "Error uploading file.<br>";
-        return false;
-    }
-
-    if (!in_array($profileFile["type"], $allowedTypes)) {
-        echo "Only JPG, JPEG, or PNG formats are allowed.<br>";
-        return false;
-    }
-
-    if ($profileFile["size"] > $maxSize) {
-        echo "File size must be less than 5MB.<br>";
-        return false;
-    }
-
-    $tmpProfile = explode('.', $profileFile['name']);
-    $profileFileName = round(microtime(true)*1000) . '.' . end($tmpProfile);
-
-    $uploadDir = "../assets/uploads/teachers/";
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
-    }
-
-    $uploadPath = $uploadDir . $profileFileName;
-
-    if (move_uploaded_file($profileFile["tmp_name"], $uploadPath)) {
-        return true;
-    } else {
-        echo "Error saving uploaded photo.<br>";
-        return false;
-    }
-
+    $photoPath = saveImage($_FILES['profile_picture'], "../assets/uploads/teachers/");
+    return $photoPath !== false;
 }
 
 function validateDocument() {
-    global $documentFileName;
+    global $documentPath;
     if (!isset($_FILES['document']) || $_FILES['document']['error'] === UPLOAD_ERR_NO_FILE) {
         echo "Document is required<br>";
         return false;
     }
-    $documentFile = $_FILES["document"];
-    $allowedTypes = ["image/jpg", "image/jpeg", "image/png"];
-    $maxSize = 5 * 1024 * 1024;
-
-    if ($documentFile["error"] !== UPLOAD_ERR_OK) {
-        echo "Error uploading file.<br>";
-        return false;
-    }
-
-    if (!in_array($documentFile["type"], $allowedTypes)) {
-        echo "Only JPG, JPEG, or PNG formats are allowed.<br>";
-        return false;
-    }
-
-    if ($documentFile["size"] > $maxSize) {
-        echo "File size must be less than 5MB.<br>";
-        return false;
-    }
-
-    $tmpDoc = explode('.', $documentFile['name']);
-    $documentFileName = round(microtime(true) * 1000 + 1) . '.' . end($tmpDoc);  // <<< 
-
-    $uploadDir = "../assets/uploads/teachers/";
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
-    }
-
-    $uploadPath = $uploadDir . $documentFileName;
-
-    if (move_uploaded_file($documentFile["tmp_name"], $uploadPath)) {
-        return true;
-    } else {
-        echo "Error saving uploaded photo.<br>";
-        return false;
-    }
+    $documentPath = saveImage($_FILES['document'], "../assets/uploads/teachers/");
+    return $documentPath !== false;
 }
 
 
@@ -227,25 +198,18 @@ function validateTeacherRegistration() {
 
 
 function pushTeacher(){
-    global $profileFileName, $documentFileName; 
-    $conn = getConnection();
-    $profileFile = $_FILES["profile_picture"];
-    $profileTmp = explode('.', $profileFile['name']);
-    $newFileName = round(microtime(true)) . '.' . end($profileTmp);
-    $documentFile = $_FILES["document"];
-    $tmpDoc = explode('.', $documentFile['name']);
-    $newFileNamedoc = round(microtime(true)) . '.' . end($tmpDoc);
-    $name = mysqli_real_escape_string($conn, trim($_POST['name']));
-    $email = mysqli_real_escape_string($conn, trim($_POST['email']));
-    $phone = mysqli_real_escape_string($conn, trim($_POST['phone']));
-    $dob = mysqli_real_escape_string($conn, trim($_POST['dob']));
-    $gender = mysqli_real_escape_string($conn, trim($_POST['gender']));
-    $educational_qualification = mysqli_real_escape_string($conn, trim($_POST['educational_qualification']));
-    $subject_expert = mysqli_real_escape_string($conn, trim($_POST['subject_expert']));
-    $bio = mysqli_real_escape_string($conn, trim($_POST['bio']));
-    $password = mysqli_real_escape_string($conn, $_POST['password']);
-    $profile_picture = mysqli_real_escape_string($conn, "../assets/uploads/teachers/" . $profileFileName);
-    $document = mysqli_real_escape_string($conn, "../assets/uploads/teachers/" . $documentFileName);
+    global $photoPath, $documentPath;
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
+    $dob = trim($_POST['dob']);
+    $gender = trim($_POST['gender']);
+    $educational_qualification = trim($_POST['educational_qualification']);
+    $subject_expert = trim($_POST['subject_expert']);
+    $bio = trim($_POST['bio']);
+    $password = password_hash(trim($_POST['password']), PASSWORD_DEFAULT);
+    $profile_picture = $photoPath;
+    $document = $documentPath;
     $created_at = date("Y-m-d H:i:s");
     $updated_at = date("Y-m-d H:i:s");
 
@@ -289,33 +253,22 @@ function updateTeacherfunc() {
     $updated_at = date("Y-m-d H:i:s");
     $email = trim($_SESSION['email'] ?? '');
 
-    $oldProfilePicture = $_POST['old_profile_picture'] ?? '';
-    $oldDocument = $_POST['old_document'] ?? '';
-
     if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE) {
-        $profileFile = $_FILES['profile_picture'];
-        $tmpProfile = explode('.', $profileFile['name']);
-        $profileFileName = round(microtime(true)*1000) . '.' . end($tmpProfile);
-        $uploadDir = "../assets/uploads/teachers/";
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
-        $uploadPath = $uploadDir . $profileFileName;
-        move_uploaded_file($profileFile['tmp_name'], $uploadPath);
-        $profile_picture = $uploadPath;
+        $profile_picture = saveImage($_FILES['profile_picture'], "../assets/uploads/teachers/");
+        if (!$profile_picture) {
+            return false;
+        }
     } else {
-        $profile_picture = $oldProfilePicture;
+        $profile_picture = $_SESSION['profile_picture'] ?? '';
     }
 
     if (isset($_FILES['document']) && $_FILES['document']['error'] !== UPLOAD_ERR_NO_FILE) {
-        $documentFile = $_FILES['document'];
-        $tmpDoc = explode('.', $documentFile['name']);
-        $documentFileName = round(microtime(true)*1000 + 1) . '.' . end($tmpDoc);
-        $uploadDir = "../assets/uploads/teachers/";
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
-        $uploadPathDoc = $uploadDir . $documentFileName;
-        move_uploaded_file($documentFile['tmp_name'], $uploadPathDoc);
-        $document = $uploadPathDoc;
+        $document = saveImage($_FILES['document'], "../assets/uploads/teachers/");
+        if (!$document) {
+            return false;
+        }
     } else {
-        $document = $oldDocument;
+        $document = $_SESSION['document'] ?? '';
     }
 
     $teacher = [
@@ -345,6 +298,12 @@ function updateTeacherfunc() {
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $action = $_GET['action'] ?? '';
 
+    // Update and delete only work on the logged-in teacher's own account
+    if (($action === "update" || $action === "delete") && ($_SESSION['role_id'] ?? '') !== 'teacher') {
+        header('Location: ../view/login.php');
+        exit();
+    }
+
     if ($action === "register") {
         if (validateTeacherRegistration() && pushTeacher()) {
             header('Location: ../view/login.php');
@@ -372,15 +331,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 elseif ($action === "delete") {
-        $emailToDelete = trim($_POST['email'] ?? '');
-        if ($emailToDelete !== '') {
-            $teacher = ['email' => $emailToDelete];
-            deleteTeacherFromDB($teacher);
+        $teacher = ['email' => $_SESSION['email']];
+        if (deleteTeacherFromDB($teacher)) {
             session_destroy();
             header('Location: ../view/login.php');
             exit();
         } else {
-            echo "Email is required to delete the teacher.";
+            echo "Failed to delete the account.";
         }
     } else {
         echo "Invalid action.";

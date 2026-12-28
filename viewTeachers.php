@@ -43,16 +43,16 @@ if (isset($_SESSION['email'])) {
                     <tbody>
                         <?php foreach ($teachers as $teacher) { ?>
                             <tr>
-                                <td><?= $teacher['name'] ?></td>
-                                <td><?= $teacher['email'] ?></td>
-                                <td><?= $teacher['phone'] ?></td>
-                                <td><?= $teacher['gender'] ?></td>
-                                <td><?= $teacher['dob'] ?></td>
-                                <td><?= $teacher['educational_qualification'] ?></td>
-                                <td><?= $teacher['subject_expert'] ?></td>
-                                <td><img src="<?php echo $teacher['profile_picture'] ?>" alt="Profile Picture" width="50"></td>
-                                <td><img src="<?php echo $teacher['document'] ?>" alt="document" width="50"></td>
-                                <td><?= $teacher['bio'] ?></td>
+                                <td><?= htmlspecialchars($teacher['name'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($teacher['email'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($teacher['phone'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($teacher['gender'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($teacher['dob'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($teacher['educational_qualification'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($teacher['subject_expert'] ?? '') ?></td>
+                                <td><img src="<?= htmlspecialchars($teacher['profile_picture'] ?? '') ?>" alt="Profile Picture" width="50"></td>
+                                <td><img src="<?= htmlspecialchars($teacher['document'] ?? '') ?>" alt="document" width="50"></td>
+                                <td><?= htmlspecialchars($teacher['bio'] ?? '') ?></td>
                             </tr>
                         <?php } ?>
                     </tbody>

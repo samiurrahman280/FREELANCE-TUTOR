@@ -67,8 +67,9 @@ function loginUserController(){
     {
        $teacher = fetchTeacherByEmail($user);
 
-       if ($teacher) {
+       if ($teacher && password_verify($password, $teacher['password'])) {
         session_unset();
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $teacher['teacher_id'];
         $_SESSION['name'] = $teacher['name'];
         $_SESSION['email'] = $teacher['email'];
@@ -97,8 +98,9 @@ function loginUserController(){
     {
         $student = fetchStudentByEmail($user);
 
-        if ($student) {
+        if ($student && password_verify($password, $student['password'])) {
         session_unset();
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $student['student_id'];
         $_SESSION['name'] = $student['name'];
         $_SESSION['email'] = $student['email'];

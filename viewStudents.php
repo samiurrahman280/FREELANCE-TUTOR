@@ -40,14 +40,14 @@ if (isset($_SESSION['email'])) {
                     <tbody>
                         <?php foreach ($students as $student) { ?>
                             <tr>
-                                <td><?= $student['name'] ?></td>
-                                <td><?= $student['email'] ?></td>
-                                <td><?= $student['phone'] ?></td>
-                                <td><?= $student['gender'] ?></td>
-                                <td><?= $student['country'] ?></td>
-                                <td><?= $student['dob'] ?></td>
-                                <td><?= $student['class'] ?></td>
-                                <td><img src="<?php echo $student['profile_picture'] ?>" alt="Profile Picture" width="50"></td>
+                                <td><?= htmlspecialchars($student['name'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($student['email'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($student['phone'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($student['gender'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($student['country'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($student['dob'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($student['class'] ?? '') ?></td>
+                                <td><img src="<?= htmlspecialchars($student['profile_picture'] ?? '') ?>" alt="Profile Picture" width="50"></td>
                             </tr>
                         <?php } ?>
                     </tbody>

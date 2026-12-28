@@ -103,47 +103,53 @@ function validateConfirmPassword() {
     return true;
 }
 
-function validateUploadPhoto() {
-    if (!isset($_FILES["profile_picture"]) || $_FILES["profile_picture"]["error"] === UPLOAD_ERR_NO_FILE) {
-        echo "Profile Picture is required.<br>";
-        return false;
-    }
-    $file = $_FILES["profile_picture"];
-    $allowedTypes = ["image/jpg", "image/jpeg", "image/png"];
+// Checks an uploaded image and saves it. Returns the saved path, or false.
+function saveImage($file, $uploadDir) {
     $maxSize = 5 * 1024 * 1024; // 5MB
 
     if ($file["error"] !== UPLOAD_ERR_OK) {
-        echo "Error uploading profile picture.<br>";
-        return false;
-    }
-
-    if (!in_array($file["type"], $allowedTypes)) {
-        echo "Only JPG, JPEG, or PNG formats are allowed for Profile Picture.<br>";
+        echo "Error uploading file.<br>";
         return false;
     }
 
     if ($file["size"] > $maxSize) {
-        echo "Profile picture size must be less than 5MB.<br>";
+        echo "File size must be less than 5MB.<br>";
         return false;
     }
-    $tmp = explode('.', $file['name']);
-    $newFileName = round(microtime(true)) . '.' . end($tmp);
 
-    $uploadDir = "../assets/uploads/students/";
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
+    // Read the real type from the file itself, not from what the browser says
+    $info = getimagesize($file["tmp_name"]);
+    if ($info && $info[2] === IMAGETYPE_JPEG) {
+        $extension = "jpg";
+    } else if ($info && $info[2] === IMAGETYPE_PNG) {
+        $extension = "png";
+    } else {
+        echo "Only JPG, JPEG, or PNG formats are allowed.<br>";
+        return false;
     }
 
-    $uploadPath = $uploadDir . $newFileName;
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    // Random name, so the user cannot choose the file name or extension
+    $uploadPath = $uploadDir . bin2hex(random_bytes(16)) . "." . $extension;
 
     if (move_uploaded_file($file["tmp_name"], $uploadPath)) {
-        return true;
-    } else {
-        echo "Error saving uploaded photo.<br>";
+        return $uploadPath;
+    }
+    echo "Error saving uploaded photo.<br>";
+    return false;
+}
+
+function validateUploadPhoto() {
+    global $photoPath;
+    if (!isset($_FILES["profile_picture"]) || $_FILES["profile_picture"]["error"] === UPLOAD_ERR_NO_FILE) {
+        echo "Profile Picture is required.<br>";
         return false;
     }
-
-    //return true;
+    $photoPath = saveImage($_FILES["profile_picture"], "../assets/uploads/students/");
+    return $photoPath !== false;
 }
 
 function validateStudentForm() {
@@ -163,19 +169,16 @@ function validateStudentForm() {
 
 
 function pushStudent(){
-    $conn = getConnection();
-    $file = $_FILES["profile_picture"];
-    $tmp = explode('.', $file['name']);
-    $newFileName = round(microtime(true)) . '.' . end($tmp);
-    $name = mysqli_real_escape_string($conn, trim($_POST['name']));
-    $email = mysqli_real_escape_string($conn, trim($_POST['email']));
-    $phone = mysqli_real_escape_string($conn, trim($_POST['phone']));
-    $dob = mysqli_real_escape_string($conn, trim($_POST['dob']));
-    $gender = mysqli_real_escape_string($conn, trim($_POST['gender']));
-    $country = mysqli_real_escape_string($conn, trim($_POST['country']));
-    $class = mysqli_real_escape_string($conn, trim($_POST['class']));
-    $password = mysqli_real_escape_string($conn, $_POST['password']);
-    $profile_picture = mysqli_real_escape_string($conn, "../assets/uploads/students/" . $newFileName);
+    global $photoPath;
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
+    $dob = trim($_POST['dob']);
+    $gender = trim($_POST['gender']);
+    $country = trim($_POST['country']);
+    $class = trim($_POST['class']);
+    $password = password_hash(trim($_POST['password']), PASSWORD_DEFAULT);
+    $profile_picture = $photoPath;
     $created_at = date("Y-m-d H:i:s");
 
     $student = [
@@ -209,19 +212,13 @@ function updateStudentfunc() {
     $class = trim($_POST['class']);
     $email = trim($_SESSION['email'] ?? '');
 
-    $oldProfilePicture = $_POST['old_profile_picture'] ?? '';
-
     if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE) {
-        $profileFile = $_FILES['profile_picture'];
-        $tmpProfile = explode('.', $profileFile['name']);
-        $profileFileName = round(microtime(true)*1000) . '.' . end($tmpProfile);
-        $uploadDir = "../assets/uploads/students/";
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
-        $uploadPath = $uploadDir . $profileFileName;
-        move_uploaded_file($profileFile['tmp_name'], $uploadPath);
-        $profile_picture = $uploadPath;
+        $profile_picture = saveImage($_FILES['profile_picture'], "../assets/uploads/students/");
+        if (!$profile_picture) {
+            return false;
+        }
     } else {
-        $profile_picture = $oldProfilePicture;
+        $profile_picture = $_SESSION['profile_picture'] ?? '';
     }
 
 
@@ -249,6 +246,12 @@ function updateStudentfunc() {
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $action = $_GET['action'] ?? '';
 
+    // Update and delete only work on the logged-in student's own account
+    if (($action === "update" || $action === "delete") && ($_SESSION['role_id'] ?? '') !== 'student') {
+        header('Location: ../view/login.php');
+        exit();
+    }
+
     if ($action === "register") {
         if (validateStudentForm() && pushStudent()) {
             header('Location: ../view/login.php');
@@ -274,15 +277,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 elseif ($action === "delete") {
-        $emailToDelete = trim($_POST['email'] ?? '');
-        if ($emailToDelete !== '') {
-            $student = ['email' => $emailToDelete];
-            deleteStudentFromDB($student);
+        $student = ['email' => $_SESSION['email']];
+        if (deleteStudentFromDB($student)) {
             session_destroy();
             header('Location: ../view/login.php');
             exit();
         } else {
-            echo "Email is required to delete the teacher.";
+            echo "Failed to delete the account.";
         }
     } else {
         echo "Invalid action.";

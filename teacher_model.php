@@ -19,84 +19,82 @@ function fetchAllTeachers(){
 
 function fetchTeacherByEmail($teacher) {
     $conn = getConnection();
-    $sql = "SELECT * FROM teachers WHERE email = '{$teacher['email']}'";
-    $result = mysqli_query($conn, $sql);
+    $stmt = mysqli_prepare($conn, "SELECT * FROM teachers WHERE email = ?");
+    mysqli_stmt_bind_param($stmt, "s", $teacher['email']);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+
     if ($result && mysqli_num_rows($result) == 1) {
         return mysqli_fetch_assoc($result);
     }
-    else{
     return false;
-    }
 }
 
 function insertTeacher($teacher) {
-    $conn = getConnection();
-
-    $sql = "INSERT INTO teachers (
-        name, email, phone, gender, dob, educational_qualification, 
-        subject_expert, bio, password, profile_picture, document,
-        created_at, updated_at
-    ) VALUES (
-        '{$teacher['name']}',
-        '{$teacher['email']}',
-        '{$teacher['phone']}',
-        '{$teacher['gender']}',
-        '{$teacher['dob']}',
-        '{$teacher['educational_qualification']}',
-        '{$teacher['subject_expert']}',
-        '{$teacher['bio']}',
-        '{$teacher['password']}',
-        '{$teacher['profile_picture']}',
-        '{$teacher['document']}',
-        '{$teacher['created_at']}',
-        '{$teacher['updated_at']}'
-    )";
-
-    $checkEmail = "SELECT * FROM teachers WHERE email = '{$teacher['email']}'";
-    $result = mysqli_query($conn, $checkEmail);
-
-    if (mysqli_num_rows($result) == 0) {
-        if (mysqli_query($conn, $sql)) {
-            return true;
-        } else {
-            echo "Insert error: " . mysqli_error($conn); // Debugging line
-            return false;
-        }
-    } else {
+    // email must be unique
+    if (fetchTeacherByEmail($teacher)) {
         return false;
     }
+
+    $conn = getConnection();
+    $sql = "INSERT INTO teachers (
+        name, email, phone, gender, dob, educational_qualification, subject_expert, bio, password, profile_picture, document, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "sssssssssssss",
+        $teacher['name'],
+        $teacher['email'],
+        $teacher['phone'],
+        $teacher['gender'],
+        $teacher['dob'],
+        $teacher['educational_qualification'],
+        $teacher['subject_expert'],
+        $teacher['bio'],
+        $teacher['password'],
+        $teacher['profile_picture'],
+        $teacher['document'],
+        $teacher['created_at'],
+        $teacher['updated_at']
+    );
+    return mysqli_stmt_execute($stmt);
 }
 
 function updateTeacher($teacher) {
     $conn = getConnection();
     $sql = "UPDATE teachers SET
-        `name` = '{$teacher['name']}',
-        `phone` = '{$teacher['phone']}',
-        `dob` = '{$teacher['dob']}',
-        `gender` = '{$teacher['gender']}',
-        `educational_qualification` = '{$teacher['educational_qualification']}',
-        `subject_expert` = '{$teacher['subject_expert']}',
-        `bio` = '{$teacher['bio']}',
-        `updated_at` = '{$teacher['updated_at']}',
-        `profile_picture` = '{$teacher['profile_picture']}',
-        `document` = '{$teacher['document']}'
-     WHERE email = '{$teacher['email']}'";
-    if (mysqli_query($conn, $sql)) {
-        return true;
-    } else {
-        return false;
-    }
+        `name` = ?,
+        `phone` = ?,
+        `dob` = ?,
+        `gender` = ?,
+        `educational_qualification` = ?,
+        `subject_expert` = ?,
+        `bio` = ?,
+        `updated_at` = ?,
+        `profile_picture` = ?,
+        `document` = ?
+     WHERE email = ?";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "sssssssssss",
+        $teacher['name'],
+        $teacher['phone'],
+        $teacher['dob'],
+        $teacher['gender'],
+        $teacher['educational_qualification'],
+        $teacher['subject_expert'],
+        $teacher['bio'],
+        $teacher['updated_at'],
+        $teacher['profile_picture'],
+        $teacher['document'],
+        $teacher['email']
+    );
+    return mysqli_stmt_execute($stmt);
 }
 
 function deleteTeacherFromDB($teacher) {
     $conn = getConnection();
-    $sql = "DELETE FROM teachers WHERE email = '{$teacher['email']}'";
-    $result = mysqli_query($conn, $sql);
-    if ($result) {
-        echo "Deleted Successfully";
-    } else {
-        echo "Invalid";
-    }
+    $stmt = mysqli_prepare($conn, "DELETE FROM teachers WHERE email = ?");
+    mysqli_stmt_bind_param($stmt, "s", $teacher['email']);
+    return mysqli_stmt_execute($stmt);
 }
 
 function getAllStudents() {

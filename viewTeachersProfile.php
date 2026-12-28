@@ -23,10 +23,10 @@ if (isset($_SESSION['email'])) {
                 <h3>My Profile</h3>
                 <form method="POST" action="../controller/teacher_controller.php?action=update" enctype="multipart/form-data">
                     <label>Name:</label>
-                    <input type="text" name="name" value="<?= $_SESSION['name'] ?? '' ?>" />
+                    <input type="text" name="name" value="<?= htmlspecialchars($_SESSION['name'] ?? '') ?>" />
                     <br />
                     <label>Phone:</label>
-                    <input type="text" name="phone" value="<?= $_SESSION['phone'] ?? '' ?>" />
+                    <input type="text" name="phone" value="<?= htmlspecialchars($_SESSION['phone'] ?? '') ?>" />
                     <br />
                     <label>Gender:</label>
                     <select name="gender">
@@ -38,7 +38,7 @@ if (isset($_SESSION['email'])) {
                     <input type="date" name="dob" value="<?= htmlspecialchars($_SESSION['dob'] ?? '') ?>" />
                     <br />
                     <label>Educational Qualification:</label>
-                    <input type="text" name="educational_qualification" value="<?= $_SESSION['educational_qualification'] ?? '' ?>" />
+                    <input type="text" name="educational_qualification" value="<?= htmlspecialchars($_SESSION['educational_qualification'] ?? '') ?>" />
                     <br />
                     <label>Subject Expert:</label>
                     <input type="text" name="subject_expert" value="<?= htmlspecialchars($_SESSION['subject_expert'] ?? '') ?>" />
@@ -47,20 +47,17 @@ if (isset($_SESSION['email'])) {
                     <textarea name="bio"><?= htmlspecialchars($_SESSION['bio'] ?? '') ?></textarea>
                     <br />
                     <label>Profile Picture:</label>
-                    <img src="<?php echo $_SESSION['profile_picture']; ?>" alt="No pic">
-                    <input type="file" name="profile_picture" accept="image/*" />
-                    <input type="hidden" name="old_profile_picture" value="<?= htmlspecialchars($_SESSION['profile_picture'] ?? '') ?>" /></br>
+                    <img src="<?= htmlspecialchars($_SESSION['profile_picture'] ?? '') ?>" alt="No pic">
+                    <input type="file" name="profile_picture" accept="image/*" /></br>
                     <label>Document:</label>
-                    <img src="<?php echo $_SESSION['document']; ?>" alt="No pic">
-                    <input type="file" name="document" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" /> 
-                    <input type="hidden" name="old_document" value="<?= htmlspecialchars($_SESSION['document'] ?? '') ?>" />
+                    <img src="<?= htmlspecialchars($_SESSION['document'] ?? '') ?>" alt="No pic">
+                    <input type="file" name="document" accept="image/png,image/jpeg" /> 
                     <br />
                     <br/>
                     <button type="submit" class="button green">Update Profile</button>
                 </form>
                 <br />
                 <form method="POST" action="../controller/teacher_controller.php?action=delete" onsubmit="return confirm('Are you sure to delete your account?');">
-                    <input type="hidden" name="email" value="<?= htmlspecialchars($_SESSION['email'] ?? '') ?>" />
                     <button type="submit" class="button red">Delete Account</button>
                 </form>
                 <br />

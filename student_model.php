@@ -18,77 +18,73 @@ function fetchAllStudents(){
 
 function fetchStudentByEmail($student) {
     $conn = getConnection();
-    $sql = "SELECT * FROM students WHERE email = '{$student['email']}'";
-    $result = mysqli_query($conn, $sql);
+    $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE email = ?");
+    mysqli_stmt_bind_param($stmt, "s", $student['email']);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
 
-    if (mysqli_num_rows($result) == 1) {
+    if ($result && mysqli_num_rows($result) == 1) {
         return mysqli_fetch_assoc($result);
-    } else {
-        return false;
     }
+    return false;
 }
 
 function insertStudent($student) {
-    $conn = getConnection();
-
-    $sql = "INSERT INTO students (
-        name, email, phone, gender,
-        country, dob, class, profile_picture, password, created_at
-    ) VALUES (
-        '{$student['name']}',
-        '{$student['email']}',
-        '{$student['phone']}',
-        '{$student['gender']}',
-        '{$student['country']}',
-        '{$student['dob']}',
-        '{$student['class']}',
-        '{$student['profile_picture']}',
-        '{$student['password']}',
-        '{$student['created_at']}'
-    )";
-
-    $checkEmail = "SELECT * FROM students WHERE email = '{$student['email']}'";
-    $result = mysqli_query($conn, $checkEmail);
-
-    if (mysqli_num_rows($result) == 0) {
-        if (mysqli_query($conn, $sql)) {
-            return true;
-        } else {
-            echo "Insert error: " . mysqli_error($conn); // Debugging line
-            return false;
-        }
-    } else {
+    // email must be unique
+    if (fetchStudentByEmail($student)) {
         return false;
     }
+
+    $conn = getConnection();
+    $sql = "INSERT INTO students (
+        name, email, phone, gender, country, dob, class, profile_picture, password, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "ssssssssss",
+        $student['name'],
+        $student['email'],
+        $student['phone'],
+        $student['gender'],
+        $student['country'],
+        $student['dob'],
+        $student['class'],
+        $student['profile_picture'],
+        $student['password'],
+        $student['created_at']
+    );
+    return mysqli_stmt_execute($stmt);
 }
 
 function updateStudent($student) {
     $conn = getConnection();
     $sql = "UPDATE students SET
-        `name` = '{$student['name']}',
-        `phone` = '{$student['phone']}',
-        `gender` = '{$student['gender']}',
-        `country` = '{$student['country']}',
-        `dob` = '{$student['dob']}',
-        `class` = '{$student['class']}',
-        `profile_picture` = '{$student['profile_picture']}'
-     WHERE email = '{$student['email']}'";
-    if (mysqli_query($conn, $sql)) {
-        return true;
-    } else {
-        return false;
-    }
+        `name` = ?,
+        `phone` = ?,
+        `gender` = ?,
+        `country` = ?,
+        `dob` = ?,
+        `class` = ?,
+        `profile_picture` = ?
+     WHERE email = ?";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "ssssssss",
+        $student['name'],
+        $student['phone'],
+        $student['gender'],
+        $student['country'],
+        $student['dob'],
+        $student['class'],
+        $student['profile_picture'],
+        $student['email']
+    );
+    return mysqli_stmt_execute($stmt);
 }
 
 function deleteStudentFromDB($student) {
     $conn = getConnection();
-    $sql = "DELETE FROM students WHERE email = '{$student['email']}'";
-    $result = mysqli_query($conn, $sql);
-    if ($result) {
-        echo "Deleted Successfully";
-    } else {
-        echo "Invalid";
-    }
+    $stmt = mysqli_prepare($conn, "DELETE FROM students WHERE email = ?");
+    mysqli_stmt_bind_param($stmt, "s", $student['email']);
+    return mysqli_stmt_execute($stmt);
 }
 
 
